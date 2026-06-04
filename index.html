@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>点击生成爱心</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #2b2230;
+      --muted: #806f88;
+      --pink: #ff4f87;
+      --rose: #ff7a9f;
+      --bg-one: #fff6f8;
+      --bg-two: #f5fbff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(255, 142, 173, 0.22), transparent 34%),
+        radial-gradient(circle at 84% 76%, rgba(112, 202, 255, 0.18), transparent 30%),
+        linear-gradient(135deg, var(--bg-one), var(--bg-two));
+      color: var(--ink);
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    main {
+      display: grid;
+      min-height: 100%;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .message {
+      pointer-events: none;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2.25rem, 6vw, 5rem);
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2.4vw, 1.35rem);
+    }
+
+    .heart {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: var(--size);
+      height: var(--size);
+      transform: translate(-50%, -50%) rotate(45deg) scale(0);
+      background: linear-gradient(135deg, var(--rose), var(--pink));
+      filter: drop-shadow(0 12px 18px rgba(255, 79, 135, 0.28));
+      pointer-events: none;
+      animation: pop 980ms ease-out forwards;
+    }
+
+    .heart::before,
+    .heart::after {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: inherit;
+      content: "";
+    }
+
+    .heart::before {
+      left: -50%;
+    }
+
+    .heart::after {
+      top: -50%;
+    }
+
+    @keyframes pop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(45deg) scale(0);
+      }
+
+      18% {
+        opacity: 1;
+        transform: translate(-50%, -50%) rotate(45deg) scale(1.08);
+      }
+
+      100% {
+        opacity: 0;
+        transform:
+          translate(
+            calc(-50% + var(--drift-x)),
+            calc(-110% + var(--drift-y))
+          )
+          rotate(45deg)
+          scale(0.72);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main aria-label="点击页面任意位置生成爱心">
+    <div class="message">
+      <h1>点哪里，爱心就在哪里</h1>
+      <p>在页面任意位置点击一下</p>
+    </div>
+  </main>
+
+  <script>
+    const colors = [
+      ["#ff4f87", "#ff91ac"],
+      ["#ff6b6b", "#ffd166"],
+      ["#d946ef", "#fb7185"],
+      ["#f43f5e", "#ffb3c7"]
+    ];
+
+    function createHeart(x, y) {
+      const heart = document.createElement("span");
+      const size = Math.round(22 + Math.random() * 34);
+      const driftX = `${Math.round((Math.random() - 0.5) * 90)}px`;
+      const driftY = `${Math.round(-25 - Math.random() * 70)}px`;
+      const [start, end] = colors[Math.floor(Math.random() * colors.length)];
+
+      heart.className = "heart";
+      heart.style.left = `${x}px`;
+      heart.style.top = `${y}px`;
+      heart.style.setProperty("--size", `${size}px`);
+      heart.style.setProperty("--drift-x", driftX);
+      heart.style.setProperty("--drift-y", driftY);
+      heart.style.background = `linear-gradient(135deg, ${start}, ${end})`;
+
+      document.body.appendChild(heart);
+      heart.addEventListener("animationend", () => heart.remove(), { once: true });
+    }
+
+    window.addEventListener("pointerdown", (event) => {
+      createHeart(event.clientX, event.clientY);
+    });
+  </script>
+</body>
+</html>
